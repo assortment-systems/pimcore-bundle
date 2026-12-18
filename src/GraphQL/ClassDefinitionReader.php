@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PimAgent\PimcoreBundle\GraphQL;
 
-use Pimcore\Bundle\DataHubBundle\Configuration;
 use Pimcore\Bundle\DataHubBundle\GraphQL\Exception\ClientSafeException;
 use Pimcore\Model\DataObject\ClassDefinition;
 use Pimcore\Model\DataObject\ClassDefinition\Data;
@@ -22,9 +21,7 @@ final class ClassDefinitionReader
     /** @return array{name: string, fields: list<array<string, mixed>>} */
     public function read(string $className, mixed $configuration): array
     {
-        if (!$configuration instanceof Configuration) {
-            throw new ClientSafeException('permission denied: no Datahub configuration');
-        }
+        $configuration = KeyConfiguration::of($configuration);
         if (!in_array($className, $configuration->getQueryEntities(), true)) {
             throw new ClientSafeException(
                 'permission denied: the class ' . $className
@@ -39,7 +36,7 @@ final class ClassDefinitionReader
         $topLevel = $definition->getFieldDefinitions(self::STORED);
         $localizedFields = $topLevel['localizedfields'] ?? null;
         $fields = [];
-        foreach ($this->exposedNames($configuration, $className) as $name) {
+        foreach (KeyConfiguration::exposedNames($configuration, $className) as $name) {
             if (isset($topLevel[$name])) {
                 $fields[] = $this->describe($topLevel[$name], false, $definition);
             } elseif ($localizedFields instanceof Data\Localizedfields) {
@@ -51,20 +48,6 @@ final class ClassDefinitionReader
         }
 
         return ['name' => (string) $definition->getName(), 'fields' => $fields];
-    }
-
-    /** @return list<string> the attributes of the query schema's plain columns, in its order */
-    private function exposedNames(Configuration $configuration, string $className): array
-    {
-        $names = [];
-        foreach ($configuration->getQueryColumnConfig($className)['columns'] ?? [] as $column) {
-            $attribute = $column['attributes']['attribute'] ?? null;
-            if (($column['isOperator'] ?? false) === false && is_string($attribute)) {
-                $names[] = $attribute;
-            }
-        }
-
-        return $names;
     }
 
     /** @return array<string, mixed> keyed as the PimAgentField GraphQL type */

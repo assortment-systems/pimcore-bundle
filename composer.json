@@ -1,12 +1,14 @@
 {
   "name": "assortment-systems/pimcore-bundle",
-  "description": "Adds the class-definition query PIM Agent reads through Pimcore Datahub GraphQL.",
+  "description": "Adds the class-definition query and the export profiles PIM Agent reads and starts through Pimcore Datahub GraphQL.",
   "type": "symfony-bundle",
   "license": "MIT",
   "homepage": "https://github.com/assortment-systems/pimcore-bundle",
   "require": {
     "php": ">=8.1",
-    "pimcore/data-hub": "^1.9 || ^2026.1"
+    "pimcore/data-hub": "^1.9 || ^2026.1",
+    "symfony/console": "^6.4 || ^7.0",
+    "symfony/messenger": "^6.4 || ^7.0"
   },
   "autoload": {
     "psr-4": {
